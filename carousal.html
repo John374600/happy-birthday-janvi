@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>See Yourself Through My Eyes 💕</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    body {
+      background-image: url('img2.png');
+      background-size: cover;
+      background-repeat: no-repeat;
+      background-position: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: monospace;
+      color: white;
+      perspective: 1000px;
+      transform-style: preserve-3d;
+    }
+
+    /* Dark overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 0;
+    }
+
+    /* Floating hearts */
+    .hearts-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+    .heart-float {
+      position: absolute;
+      bottom: -40px;
+      opacity: 0;
+      animation: floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      0%   { transform: translateY(0) scale(1); opacity: 0.7; }
+      100% { transform: translateY(-110vh) scale(0.4); opacity: 0; }
+    }
+
+    /* Title */
+    #title {
+      position: relative;
+      z-index: 10;
+      font-size: clamp(13px, 3.5vw, 22px);
+      font-weight: bold;
+      color: rgb(196, 255, 255);
+      text-shadow: 0 0 12px #ff6b8a, 0 0 25px rgba(190,26,37,0.8);
+      margin-bottom: clamp(8px, 2vh, 18px);
+      letter-spacing: 2px;
+      text-align: center;
+      padding: 0 10px;
+      animation: titlePulse 2.5s ease-in-out infinite alternate;
+    }
+    @keyframes titlePulse {
+      from { text-shadow: 0 0 10px #ff6b8a, 0 0 20px rgba(190,26,37,0.6); }
+      to   { text-shadow: 0 0 22px #ff6b8a, 0 0 45px rgba(190,26,37,1); }
+    }
+
+    /* Carousel */
+    #drag-container {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      margin: auto;
+      transform-style: preserve-3d;
+      transform: rotateX(-10deg);
+    }
+
+    #spin-container {
+      position: relative;
+      display: flex;
+      margin: auto;
+      transform-style: preserve-3d;
+    }
+
+    #drag-container img,
+    #drag-container video {
+      transform-style: preserve-3d;
+      position: absolute;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      border-radius: 10px;
+      box-shadow: 0 0 12px #ff6b8a, 0 0 25px rgba(190,26,37,0.5);
+      -webkit-box-reflect: below 6px linear-gradient(transparent, transparent, #0005);
+      transition: box-shadow 0.3s;
+    }
+
+    #drag-container img:hover,
+    #drag-container video:hover {
+      box-shadow: 0 0 22px #ff6b8a, 0 0 50px rgba(190,26,37,0.9);
+    }
+
+    #drag-container p {
+      font-family: monospace;
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotateX(90deg);
+      color: rgb(196, 255, 255);
+      font-size: clamp(10px, 1.5vw, 14px);
+      font-weight: bold;
+      text-shadow: 0 0 10px #ff6b8a;
+      white-space: nowrap;
+    }
+
+    #drag-container p mark {
+      background: transparent;
+      color: rgb(196, 255, 255);
+    }
+
+    #ground {
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotateX(90deg);
+      background: radial-gradient(ellipse at center, rgba(190,26,37,0.25), transparent 70%);
+    }
+
+    /* Back button */
+    #back-btn {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: inline-block;
+      padding: 11px 28px;
+      font-size: clamp(12px, 2.5vw, 16px);
+      font-weight: bold;
+      font-family: monospace;
+      color: #fff;
+      background: linear-gradient(135deg, #be1a25, #ff6b8a, #be1a25);
+      background-size: 200% auto;
+      border: 2px solid #ff6b8a;
+      border-radius: 50px;
+      text-decoration: none;
+      letter-spacing: 1px;
+      white-space: nowrap;
+      box-shadow: 0 0 18px #ff6b8a, 0 0 35px rgba(190,26,37,0.6);
+      animation: btnGlow 2s ease-in-out infinite alternate, btnShine 3s linear infinite;
+      transition: transform 0.2s;
+      cursor: pointer;
+    }
+    #back-btn:hover {
+      transform: translateX(-50%) scale(1.08);
+      box-shadow: 0 0 28px #ff6b8a, 0 0 55px rgba(190,26,37,0.9);
+      color: #ffe;
+    }
+    @keyframes btnGlow {
+      from { box-shadow: 0 0 12px #ff6b8a, 0 0 25px rgba(190,26,37,0.5); }
+      to   { box-shadow: 0 0 28px #ff6b8a, 0 0 55px rgba(190,26,37,0.9); }
+    }
+    @keyframes btnShine {
+      0%   { background-position: 0% center; }
+      100% { background-position: 200% center; }
+    }
+
+    @keyframes spin {
+      from { transform: rotateY(0deg); }
+      to   { transform: rotateY(360deg); }
+    }
+    @keyframes spinRevert {
+      from { transform: rotateY(360deg); }
+      to   { transform: rotateY(0deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="hearts-bg" id="hearts-bg"></div>
+
+  <div id="title">✨ You are my whole world, Jaanvi ✨</div>
+
+  <div id="drag-container">
+    <div id="spin-container">
+      <img src="1.jpg" alt="">
+      <img src="2.jpg" alt="">
+      <img src="3.jpg" alt="">
+      <img src="4.jpg" alt="">
+      <img src="5.jpg" alt="">
+      <img src="6.jpg" alt="">
+      <img src="7.jpg" alt="">
+      <video id="mainVideo" autoplay loop>
+        <source src="29.mp4" type="video/mp4">
+      </video>
+      <p><mark>The Most Beautiful Girl in the World 💕</mark></p>
+    </div>
+    <div id="ground"></div>
+  </div>
+
+  <a href="index.html" id="back-btn">💖 Back to Your Birthday 💖</a>
+
+  <script>
+    // ── Floating hearts ──
+    var heartsContainer = document.getElementById('hearts-bg');
+    var heartChars = ['❤️','💕','💖','💗','💓','🌸','✨','💫'];
+    for (var h = 0; h < 18; h++) {
+      (function(i) {
+        var el = document.createElement('span');
+        el.className = 'heart-float';
+        el.textContent = heartChars[i % heartChars.length];
+        el.style.left = (Math.random() * 100) + '%';
+        el.style.fontSize = (12 + Math.random() * 16) + 'px';
+        el.style.animationDuration = (6 + Math.random() * 8) + 's';
+        el.style.animationDelay = (Math.random() * 8) + 's';
+        heartsContainer.appendChild(el);
+      })(h);
+    }
+
+    // ── Responsive carousel sizing ──
+    var BASE_RADIUS = 240;
+    var BASE_IMG_W  = 120;
+    var BASE_IMG_H  = 170;
+
+    function getScale() {
+      // Available height: viewport minus title (~50px) minus button (~60px)
+      var availH = window.innerHeight - 110;
+      var availW = window.innerWidth;
+      // carousel needs roughly radius*2 + imgW wide, and imgH + radius tall
+      var neededW = BASE_RADIUS * 2 + BASE_IMG_W * 2;
+      var neededH = BASE_IMG_H + BASE_RADIUS * 0.8;
+      return Math.min(availW / neededW, availH / neededH, 1);
+    }
+
+    var sc      = getScale();
+    var radius  = Math.floor(BASE_RADIUS * sc);
+    var imgWidth  = Math.floor(BASE_IMG_W * sc);
+    var imgHeight = Math.floor(BASE_IMG_H * sc);
+
+    var autoRotate  = true;
+    var rotateSpeed = -60;
+
+    var odrag = document.getElementById('drag-container');
+    var ospin = document.getElementById('spin-container');
+    var aImg  = ospin.getElementsByTagName('img');
+    var aVid  = ospin.getElementsByTagName('video');
+    var aEle  = [...aImg, ...aVid];
+
+    ospin.style.width  = imgWidth  + "px";
+    ospin.style.height = imgHeight + "px";
+
+    var ground = document.getElementById('ground');
+    ground.style.width  = radius * 3 + "px";
+    ground.style.height = radius * 3 + "px";
+
+    function init(delayTime) {
+      for (var i = 0; i < aEle.length; i++) {
+        aEle[i].style.transform = "rotateY(" + (i * (360 / aEle.length)) + "deg) translateZ(" + radius + "px)";
+        aEle[i].style.transition = "transform 1s";
+        aEle[i].style.transitionDelay = delayTime || (aEle.length - i) / 4 + "s";
+      }
+    }
+
+    setTimeout(init, 1000);
+
+    function applyTranform(obj) {
+      if (tY > 180) tY = 180;
+      if (tY < 0)   tY = 0;
+      obj.style.transform = "rotateX(" + (-tY) + "deg) rotateY(" + tX + "deg)";
+    }
+
+    function playSpin(yes) {
+      ospin.style.animationPlayState = yes ? 'running' : 'paused';
+    }
+
+    var desX = 0, desY = 0, tX = 0, tY = 10;
+
+    if (autoRotate) {
+      var animName = rotateSpeed > 0 ? 'spin' : 'spinRevert';
+      ospin.style.animation = animName + ' ' + Math.abs(rotateSpeed) + 's infinite linear';
+    }
+
+    // Pointer drag
+    document.onpointerdown = function(e) {
+      clearInterval(odrag.timer);
+      e = e || window.event;
+      var sX = e.clientX, sY = e.clientY;
+      this.onpointermove = function(e) {
+        e = e || window.event;
+        var nX = e.clientX, nY = e.clientY;
+        desX = nX - sX; desY = nY - sY;
+        tX += desX * 0.1; tY += desY * 0.1;
+        applyTranform(odrag);
+        sX = nX; sY = nY;
+      };
+      this.onpointerup = function() {
+        odrag.timer = setInterval(function() {
+          desX *= 0.95; desY *= 0.95;
+          tX += desX * 0.1; tY += desY * 0.1;
+          applyTranform(odrag);
+          playSpin(false);
+          if (Math.abs(desX) < 0.5 && Math.abs(desY) < 0.5) {
+            clearInterval(odrag.timer);
+            playSpin(true);
+          }
+        }, 17);
+        this.onpointermove = this.onpointerup = null;
+      };
+      return false;
+    };
+
+    // Mouse wheel zoom
+    document.onmousewheel = function(e) {
+      e = e || window.event;
+      var d = e.wheelDelta / 20 || -e.detail;
+      radius += d;
+      init(1);
+    };
+
+    // Resize handler
+    window.addEventListener('resize', function() {
+      sc = getScale();
+      radius    = Math.floor(BASE_RADIUS * sc);
+      imgWidth  = Math.floor(BASE_IMG_W  * sc);
+      imgHeight = Math.floor(BASE_IMG_H  * sc);
+      ospin.style.width  = imgWidth  + "px";
+      ospin.style.height = imgHeight + "px";
+      ground.style.width  = radius * 3 + "px";
+      ground.style.height = radius * 3 + "px";
+      init(0.5);
+    });
+  </script>
+
+</body>
+</html>
